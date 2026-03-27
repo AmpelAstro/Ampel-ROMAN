@@ -1,3 +1,8 @@
+# AMPEL-ROMAN
+
+This repository contains AMPEL units designed to interact with the ROMAN (RAPID) alert stream.
+
+
 # AMPEL
 
 Ampel is a modular software framework designed for the analysis of streamed data. AMPEL operates in four different tiers:
