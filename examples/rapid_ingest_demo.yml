@@ -1,0 +1,199 @@
+name: earlyreleasetest
+
+mongo:
+  prefix: rapid_demo
+  reset: true
+
+channel:
+- name:  earlyrelease
+  access: []
+  policy: []
+
+
+task:
+
+- title: ingest
+  template:
+    live:
+      - resolve_run_time_aliases
+      - hash_t2_config
+
+  unit: AlertConsumer
+  config:
+    iter_max: 1000
+    compiler_opts: LSSTCompilerOptions
+    supplier:
+      unit: LSSTAlertSupplier
+      config:
+        deserialize: null
+        loader:
+          unit: AvroCollectionLoader
+          config:
+            folder: /Users/jnordin/data/roman/rapid26/alerts_v100/output
+    shaper: {unit: LSSTDataPointShaper}
+
+    directives:
+    - channel: earlyrelease
+
+      filter:
+        unit: DecentVroFilter
+        on_stock_match: bypass
+        config:
+          min_reliability: 0.0 
+          min_ndet: 8
+          max_ndet: 99
+          min_tspan: 0.1
+          max_tspan: 100
+          min_abs_gal_lat: 7
+          gaia_excessnoise_sig_max: 999
+          gaia_plx_signif: 3
+          gaia_pm_signif: 3
+          gaia_rs: 0
+          gaia_veto_gmag_max: 20
+          gaia_veto_gmag_min: 9
+          min_visit_sep: 0.5
+          min_ndet_cadence: null
+
+
+      ingest:
+          mux:
+            unit: LSSTMongoMuxer
+            insert:
+              point_t2:
+              - unit: T2GetDiaObject
+                config:
+                  params:
+                  - diaObjectId
+                  - simVersion
+                ingest:
+                  filter: LSSTObjFilter
+                  select: last
+                  sort: diaObjectId
+              - config: &dl_config
+                  datalab_user:
+                    label: datalab/user
+                  datalab_pwd: 
+                    label: datalab/password
+                ingest:
+                  filter: LSSTObjFilter
+                  select: last
+                  sort: diaObjectId
+                unit: T2LSPhotoZTap
+#              - config: '%T2CatalogMatch_general'
+#                ingest:
+#                  filter: LSSTObjFilter
+#                  select: last
+#                  sort: diaObjectId
+#                unit: T2CatalogMatch
+            combine:
+            - unit: LSSTT1Combiner
+              state_t2:
+              - config: &risedec_config
+                  plot_prob: 0.1
+                  significant_bands:
+                  - romanf062 
+                  - romanf087
+                  - romanf106
+                  - romanf129
+                  - romanf146
+                  - romanf158
+                  - romanf184
+                  - romanf213
+                  color_list:
+                  - [romanf062, romanf087]
+                  - [romanf087, romanf106]
+                  - [romanf106, romanf129]
+                  - [romanf129, romanf146]
+                  - [romanf146, romanf158]
+                  - [romanf158, romanf184]
+                  - [romanf184, romanf213]
+                  tabulator:
+                  - unit: RomanRapidTabulator
+                    config:
+                      zp: 31.4
+                unit: T2TabulatorRiseDecline
+              - unit: T2DigestRedshifts
+                config: &digest_config
+                  max_redshift_category: 7
+                  t2_dependency:
+  #                - config: '%T2CatalogMatch_general'
+  #                  link_override:
+  #                    filter: LSSTObjFilter
+  #                    select: last
+  #                    sort: diaObjectId
+  #                  unit: T2CatalogMatch
+                  - config: *dl_config
+                    link_override:
+                      filter: LSSTObjFilter
+                      select: last
+                      sort: diaObjectId
+                    unit: T2LSPhotoZTap
+              - unit: T2InfantReport
+                config: 
+                  risedecline_select_map:
+                    t_lc: [5,20]
+#                  redshift_select_map:
+#                    group_z_nbr: [0,10]
+#                    ampel_z: [0,10]
+                  tabulator:
+                  - unit: RomanRapidTabulator
+                    config:
+                      zp: 31.4
+                  t2_dependency:
+                  - config: *digest_config
+                    link_override:
+                      filter: LSSTObjFilter
+                      select: last
+                      sort: diaObjectId
+                    unit: T2DigestRedshifts
+                  - config: *risedec_config
+                    link_override:
+                      filter: LSSTObjFilter
+                      select: last
+                      sort: diaObjectId
+                    unit: T2TabulatorRiseDecline
+
+
+
+- title: Run T2s
+  unit: T2Worker
+  multiplier: 1
+  config:
+    send_beacon: false
+    raise_exc: true 
+    unit_ids:
+    - T2GetDiaObject
+    - T2CatalogMatch
+    - T2LSPhotoZTap
+    - T2TabulatorRiseDecline
+
+- title: Run T2s
+  unit: T2Worker
+  multiplier: 1
+  config:
+    send_beacon: false
+    raise_exc: true
+    unit_ids:
+    - T2DigestRedshifts
+
+- title: Run T2s
+  unit: T2Worker
+  multiplier: 1
+  config:
+    send_beacon: false
+    raise_exc: true
+    unit_ids:
+    - T2RunParsnipRiseDecline
+
+
+- title: Run T2s
+  unit: T2Worker
+  multiplier: 1
+  config:
+    send_beacon: false
+    raise_exc: true
+    unit_ids:
+    - T2ClassificationReport
+
+
+
