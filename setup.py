@@ -38,7 +38,7 @@ setup(
         "zerorpc",
         # see: https://github.com/sncosmo/sncosmo/issues/291 - should be fixed now
         "sncosmo==2.2.0",
-        "iminuit==1.5.1",
+        "iminuit==1.5.4",
 #        "sncosmo",
 #        "iminuit",
         "sfdmap",
