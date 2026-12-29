@@ -1,0 +1,10 @@
+# Changes here will be overwritten by Copier
+_commit: 1245e6792a84456500a242f4f34b584763349d85
+_src_path: https://github.com/AmpelAstro/copier-ampel.git
+plugin_description: Ampel units for interacting with Roman (Rapid) alerts
+plugin_name: ROMAN
+plugin_org: AmpelAstro
+plugin_version: 0.10.0a0
+user_email: 16082999+wombaugh@users.noreply.github.com
+user_name: Jakob Nordin
+version_cap: <0.11
