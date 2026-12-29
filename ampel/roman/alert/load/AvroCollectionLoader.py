@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 # File:                ampel-hu-astro/ampel/contrib/hu/alert/load/AvroCollectionLoader.py
 # License:             BSD-3-Clause
 # Author:              jno
@@ -7,9 +6,10 @@
 # Last Modified Date:  27.03.2026
 # Last Modified By:    jno
 
-import os
 import glob
-from typing import Iterator
+import os
+from collections.abc import Iterator
+
 from fastavro import reader
 
 from ampel.abstract.AbsAlertLoader import AbsAlertLoader
@@ -46,7 +46,7 @@ class AvroCollectionLoader(AbsAlertLoader):
 
         self._files = sorted(
             glob.glob(os.path.join(self.folder, f"*.{self.extension}")),
-            key=os.path.getmtime
+            key=os.path.getmtime,
         )
 
         self._file_iter = iter(self._files)
@@ -79,4 +79,3 @@ class AvroCollectionLoader(AbsAlertLoader):
             except StopIteration:
                 # move to next file
                 self._current_reader = None
-

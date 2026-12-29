@@ -35,7 +35,13 @@ class RomanRapidTabulator(AbsT2Tabulator):
     zp: float = 31.4  # AB magnitude for nJy (LSST standard)
     allow_nan_flux: bool = False
     # tag priority: lower index -> higher priority
-    tags: Sequence[str | int] = ["ROMAN_FP", "ROMAN_DP", "ROMAN_RAPID", "LSST_FP", "LSST_DP"]   # Remove LSST tags when working 
+    tags: Sequence[str | int] = [
+        "ROMAN_FP",
+        "ROMAN_DP",
+        "ROMAN_RAPID",
+        "LSST_FP",
+        "LSST_DP",
+    ]  # Remove LSST tags when working
     """ """
 
     def __init__(self, **kwargs):
