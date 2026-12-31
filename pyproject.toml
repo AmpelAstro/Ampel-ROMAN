@@ -4,10 +4,10 @@ version = "0.10.0a0"
 description = "Ampel units for interacting with Roman (Rapid) alerts"
 requires-python = ">=3.11, <4"
 authors = [
-    { name = "Jakob Nordin", email = "16082999+wombaugh@users.noreply.github.com" },
+    { name = "Ambrister Minion", email = "375039738+ambrister@users.noreply.github.com" },
 ]
 maintainers = [
-    { name = "Jakob Nordin", email = "16082999+wombaugh@users.noreply.github.com" },
+    { name = "Ambrister Minion", email = "375039738+ambrister@users.noreply.github.com" },
 ]
 license = "BSD-3-Clause"
 readme = "README.md"
